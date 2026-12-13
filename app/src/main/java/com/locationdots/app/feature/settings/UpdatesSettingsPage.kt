@@ -67,6 +67,11 @@ fun UpdatesSettingsPage(onBack: () -> Unit) {
 
     fun checkForUpdates() {
         if (checking || downloading) return
+        if (updateChannel != "debug") {
+            updateAvailable = false
+            message = "Stable updates are distributed through Google Play."
+            return
+        }
         checking = true
         apkUrl = null
         message = "Checking the ${updateChannel} update channel…"
@@ -358,7 +363,28 @@ fun UpdatesSettingsPage(onBack: () -> Unit) {
                             Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
-                    if (downloading) {
+                    if (updateChannel != "debug") {
+                        Text(
+                            "Install stable updates from Google Play to keep your app secure and up to date.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Button(
+                            onClick = {
+                                val playStoreIntent = Intent(
+                                    Intent.ACTION_VIEW,
+                                    android.net.Uri.parse("https://play.google.com/store/apps/details?id=com.vikram.locationdots")
+                                )
+                                runCatching { context.startActivity(playStoreIntent) }
+                                    .onFailure { message = "Could not open Google Play. Search for Location Dots in the Play Store." }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(Icons.Default.Shop, null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Open Google Play")
+                        }
+                    } else if (downloading) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
